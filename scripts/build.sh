@@ -1,0 +1,25 @@
+#!/bin/zsh
+set -euo pipefail
+ROOT="${0:A:h:h}"
+cd "$ROOT"
+VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Resources/Info.plist)"
+swift build --disable-sandbox -c release --arch arm64 --arch x86_64
+BIN="$(swift build --disable-sandbox -c release --arch arm64 --arch x86_64 --show-bin-path)/InputSwitch"
+OUTPUT_DIR="${INPUT_SWITCH_DIST_DIR:-$ROOT/dist}"
+mkdir -p "$OUTPUT_DIR"
+OUTPUT_DIR="${OUTPUT_DIR:A}"
+APP="$OUTPUT_DIR/Input Switch.app"
+[[ -d "$APP" ]] && rm -rf "$APP"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+cp "$BIN" "$APP/Contents/MacOS/InputSwitch"
+cp Resources/Info.plist "$APP/Contents/Info.plist"
+cp LICENSE NOTICE README.md "$APP/Contents/Resources/"
+/bin/zsh scripts/render-icon.sh "$APP/Contents/Resources/AppIcon.icns"
+codesign --force --sign - "$APP"
+./scripts/verify.sh "$APP"
+ZIP="$OUTPUT_DIR/InputSwitch-${VERSION}-macOS-universal.zip"
+rm -f "$ZIP"
+ditto -c -k --sequesterRsrc --keepParent "$APP" "$ZIP"
+unzip -t "$ZIP"
+(cd "$OUTPUT_DIR" && shasum -a 256 "${ZIP:t}" > SHA256SUMS)
+cat "$OUTPUT_DIR/SHA256SUMS"
