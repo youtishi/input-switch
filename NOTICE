@@ -1,0 +1,8 @@
+Input Switch / 输入法切换
+
+Contains adapted device-scoped mapping, journal, hidutil parsing and regression-test code developed in the universal-control-helper derivative.
+Upstream project: https://github.com/feelgom/universal-control-helper
+Upstream copyright: Copyright (c) 2026 Yoonsung Ji
+License: MIT; the original license text is retained in LICENSE.
+
+This independent package contains no upstream network relay, pairing, updater, original Git history, or personal keyboard binding. It is not an upstream official release.
